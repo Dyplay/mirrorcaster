@@ -1,0 +1,31 @@
+[package]
+name = "mirrorcast"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+alac = "0.5.0"
+cpal = "0.18.2"
+eframe = "0.38.0"
+fdk-aac = "0.8"
+getrandom = "0.4.3"
+if-addrs = "0.15"
+log = "0.4.35"
+rayon = "1.12.0"
+rust-airplay = "0.3.2"
+sha2 = "0.10"
+socket2 = "0.6"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+windows = { version = "0.62", features = ["Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_Foundation"] }
+
+[profile.release]
+opt-level = 3
+debug = false
+
+# The protocol library with one change: a much deeper video queue (see
+# vendor/rust-airplay/src/receiver/state.rs). Upstream drops frames after 8 are waiting.
+[patch.crates-io]
+rust-airplay = { path = "vendor/rust-airplay" }
+
+[dev-dependencies]
+openh264 = "=0.8.1"

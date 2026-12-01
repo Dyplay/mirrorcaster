@@ -1,0 +1,5 @@
+/target
+
+# Recorded sessions and pictures saved by the replay tool
+*.frames
+picture_*.yuv
