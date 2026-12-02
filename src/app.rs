@@ -6,8 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
-    self, Align2, Color32, CornerRadius, FontId, Key, Rect, RichText, Sense, Stroke, StrokeKind,
-    TextureHandle, TextureOptions, Vec2, ViewportCommand, WindowLevel, pos2, vec2,
+    self, Color32, ColorImage, CornerRadius, FontId, Key, Rect, RichText, Sense, TextureHandle,
+    TextureOptions, Vec2, ViewportCommand, WindowLevel, pos2, vec2,
 };
 use rust_airplay::Renderer;
 
@@ -20,6 +20,11 @@ const TEXT: Color32 = Color32::from_rgb(236, 238, 242);
 const MUTED: Color32 = Color32::from_rgb(140, 147, 160);
 const GOOD: Color32 = Color32::from_rgb(72, 199, 142);
 const BAD: Color32 = Color32::from_rgb(240, 98, 98);
+
+/// The logo, shown on the idle screen. The same file is the window's icon.
+const LOGO: &[u8] = include_bytes!("../assets/icon.png");
+/// How large the logo is drawn, in points.
+const LOGO_SIZE: f32 = 96.0;
 
 /// The size of the window while nothing is being mirrored.
 pub const IDLE_SIZE: [f32; 2] = [520.0, 440.0];
@@ -86,6 +91,7 @@ impl Controller {
 pub struct MirrorApp {
     shared: Arc<Shared>,
     controller: Arc<Mutex<Controller>>,
+    logo: Option<TextureHandle>,
     texture: Option<TextureHandle>,
     video_size: [usize; 2],
     was_active: bool,
@@ -106,9 +112,24 @@ impl MirrorApp {
     ) -> Self {
         context.egui_ctx.set_theme(egui::ThemePreference::Dark);
         shared.set_ctx(context.egui_ctx.clone());
+        let logo = match eframe::icon_data::from_png_bytes(LOGO) {
+            Ok(icon) => Some(context.egui_ctx.load_texture(
+                "logo",
+                ColorImage::from_rgba_unmultiplied(
+                    [icon.width as usize, icon.height as usize],
+                    &icon.rgba,
+                ),
+                TextureOptions::LINEAR,
+            )),
+            Err(error) => {
+                log::warn!("cannot read the logo: {error}");
+                None
+            }
+        };
         Self {
             shared,
             controller,
+            logo,
             texture: None,
             video_size: [0, 0],
             was_active: false,
@@ -265,9 +286,16 @@ impl MirrorApp {
         ui.vertical_centered(|ui| {
             ui.add_space((area.height() * 0.5 - 190.0).max(16.0));
 
-            let (art, _) = ui.allocate_exact_size(vec2(150.0, 100.0), Sense::hover());
-            draw_art(ui.painter(), art);
-            ui.add_space(22.0);
+            let (art, _) = ui.allocate_exact_size(Vec2::splat(LOGO_SIZE), Sense::hover());
+            if let Some(logo) = &self.logo {
+                ui.painter().image(
+                    logo.id(),
+                    art,
+                    Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+                    Color32::WHITE,
+                );
+            }
+            ui.add_space(26.0);
 
             ui.label(RichText::new(&name).size(28.0).strong().color(TEXT));
             ui.add_space(6.0);
@@ -400,35 +428,6 @@ impl eframe::App for MirrorApp {
             ctx.request_repaint_after(Duration::from_millis(500));
         }
     }
-}
-
-/// A monitor with a phone in front of it.
-fn draw_art(painter: &egui::Painter, area: Rect) {
-    let outline = Stroke::new(2.0, MUTED);
-    let monitor = Rect::from_min_size(area.min, vec2(126.0, 80.0));
-    painter.rect_stroke(monitor, CornerRadius::same(8), outline, StrokeKind::Inside);
-    let stand_top = pos2(monitor.center().x, monitor.max.y);
-    painter.line_segment([stand_top, stand_top + vec2(0.0, 12.0)], outline);
-    painter.line_segment(
-        [stand_top + vec2(-22.0, 12.0), stand_top + vec2(22.0, 12.0)],
-        outline,
-    );
-
-    let phone = Rect::from_min_size(area.min + vec2(104.0, 28.0), vec2(40.0, 72.0));
-    painter.rect_filled(phone, CornerRadius::same(7), BACKGROUND);
-    painter.rect_stroke(
-        phone,
-        CornerRadius::same(7),
-        Stroke::new(2.0, ACCENT),
-        StrokeKind::Inside,
-    );
-    painter.text(
-        monitor.center(),
-        Align2::CENTER_CENTER,
-        "▶",
-        FontId::proportional(22.0),
-        ACCENT,
-    );
 }
 
 /// Counts pictures shown, for the statistics overlay.

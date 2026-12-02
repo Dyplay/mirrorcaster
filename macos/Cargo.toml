@@ -1,0 +1,37 @@
+# MirrorCaster for macOS.
+#
+# A project of its own beside the Windows one in the folder above. It compiles the
+# platform-neutral files in ../src unchanged (see src/main.rs here) and adds what macOS
+# needs: a VideoToolbox decoder, its own start-up code and its own discovery sockets.
+
+[package]
+name = "mirrorcaster"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+alac = "0.5.0"
+cpal = "0.18.2"
+eframe = "0.38.0"
+fdk-aac = "0.8"
+getrandom = "0.4.3"
+if-addrs = "0.15"
+log = "0.4.35"
+rayon = "1.12.0"
+rust-airplay = "0.3.2"
+sha2 = "0.10"
+# "all" brings SO_REUSEPORT, which macOS needs to share the multicast DNS port.
+socket2 = { version = "0.6", features = ["all"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+[profile.release]
+opt-level = 3
+debug = false
+
+# The same patched protocol library the Windows program uses.
+[patch.crates-io]
+rust-airplay = { path = "../vendor/rust-airplay" }
+
+[dev-dependencies]
+# Only for the decoder test: it encodes a few pictures for VideoToolbox to decode.
+openh264 = "=0.8.1"
