@@ -1,4 +1,4 @@
-# MirrorCast
+# MirrorCaster
 
 An AirPlay screen-mirroring receiver for Windows, written in Rust. It shows up in an
 iPhone's Screen Mirroring list (like LonelyScreen) and displays what the phone sends in a
@@ -17,9 +17,9 @@ cargo run --release -- --help
 - If the project sits in a deeply nested folder, linking fails with `LNK1104` because of the
   260-character path limit. Set `CARGO_TARGET_DIR` to a short path, or move the project.
 - Release builds have no console window. Everything is logged to
-  `%APPDATA%\MirrorCast\mirrorcast.log` (replaced on each start).
+  `%APPDATA%\MirrorCaster\mirrorcaster.log` (replaced on each start).
 
-Settings live in `%APPDATA%\MirrorCast\`: `identity.bin` (the receiver's secret seed; keep
+Settings live in `%APPDATA%\MirrorCaster\`: `identity.bin` (the receiver's secret seed; keep
 it, or phones see a new device), `name.txt`, and the log.
 
 ## Command-line options
@@ -50,6 +50,8 @@ it, or phones see a new device), `name.txt`, and the log.
 | `src/shared.rs` | State shared between the receiver threads and the window |
 | `src/netcheck.rs`, `src/reachability.rs` | Network diagnostics (`--netcheck`, test page on port 7100) |
 | `src/logger.rs` | File and stderr logging |
+| `build.rs` | Embeds `assets/icon.ico` into `mirrorcaster.exe` |
+| `assets/` | The logo and the icons made from it; `make-icons.sh` (run on a Mac) regenerates them from `logo.png` |
 | `examples/replay.rs` | Replays a `--record` file through a decoder offline |
 | `vendor/rust-airplay/` | The protocol library, patched (see below) |
 
@@ -83,7 +85,7 @@ that proves the replacement works.
 
 ## Troubleshooting a session
 
-1. Read `%APPDATA%\MirrorCast\mirrorcast.log`. A phone that connects logs `-> GET /info`
+1. Read `%APPDATA%\MirrorCaster\mirrorcaster.log`. A phone that connects logs `-> GET /info`
    and `SETUP` lines; nothing at all means its traffic never reached the app.
 2. **Phone lists the PC but cannot connect:** a firewall is dropping inbound connections.
    On the original development machine this was Portmaster, which blocks incoming

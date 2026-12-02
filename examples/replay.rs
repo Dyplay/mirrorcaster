@@ -1,4 +1,4 @@
-//! Replays a session recorded with `mirrorcast --record <file>` through the H.264
+//! Replays a session recorded with `mirrorcaster --record <file>` through the H.264
 //! decoder, and reports how it went: pictures decoded, errors, and how fast.
 //!
 //! Run with: cargo run --release --example replay -- <file>

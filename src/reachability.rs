@@ -13,8 +13,8 @@ use std::time::Duration;
 pub const PORT: u16 = 7100;
 
 const PAGE: &str = "<!doctype html><meta name=viewport content=\"width=device-width\">\
-<title>MirrorCast</title><body style=\"font:20px system-ui;margin:3em 1.5em\">\
-<b>MirrorCast is reachable.</b><p>This device can connect to the computer, \
+<title>MirrorCaster</title><body style=\"font:20px system-ui;margin:3em 1.5em\">\
+<b>MirrorCaster is reachable.</b><p>This device can connect to the computer, \
 so screen mirroring is not blocked by the network.</p>";
 
 /// Serves the test page for the life of the program.
