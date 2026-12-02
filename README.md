@@ -121,11 +121,9 @@ what a complete receiver needs around it:
 - **Audio.** AAC-ELD and ALAC are decoded, resampled to the output device's rate and played
   through WASAPI.
 
-A copy of rust-airplay lives in `vendor/` with one change: a much deeper video queue, so a
-burst of frames over Wi-Fi is decoded instead of dropped.
-
-`CLAUDE.md` describes the code layout and the reasoning behind these choices in more
-detail.
+A copy of rust-airplay lives in `vendor/` with two changes: a much deeper video queue, so a
+burst of frames over Wi-Fi is decoded instead of dropped, and an answer to the audio mode
+request a phone sends while mirroring.
 
 ## Limitations
 
