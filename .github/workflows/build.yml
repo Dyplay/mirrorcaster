@@ -71,7 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          Compress-Archive -Path target/release/mirrorcaster.exe, README.md -DestinationPath MirrorCaster-windows.zip
+          Compress-Archive -Path target/release/mirrorcaster.exe, README.md, LICENSE -DestinationPath MirrorCaster-windows.zip
           # The macOS workflow publishes to the same release; whichever comes first
           # creates it, and for the other this fails and only the upload matters.
           gh release create "$env:TAG" --title "MirrorCaster $env:TAG" --generate-notes

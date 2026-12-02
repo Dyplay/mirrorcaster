@@ -138,5 +138,12 @@ detail.
 
 ## License
 
-MirrorCaster links rust-airplay, which is licensed under GPL-3.0-or-later, so a distributed
-build of MirrorCaster falls under the same license.
+MirrorCaster is free software, licensed under the GNU General Public License, version 3 or
+(at your option) any later version. The full text is in [LICENSE](LICENSE).
+
+In short: you may use, change and share it, including commercially. If you distribute a
+changed version, you have to make its source available under the same license. It comes
+with no warranty.
+
+MirrorCaster builds on [rust-airplay](https://github.com/rust-airplay/rust-airplay), which is
+under the same license; a patched copy is in `vendor/rust-airplay`.
