@@ -38,7 +38,13 @@ const CLASS_IN_UNIQUE: u16 = 0x8001;
 /// How long a listener may remember the records that name the receiver.
 const LONG_TTL: u32 = 4500;
 /// How long it may remember where the receiver is.
-const SHORT_TTL: u32 = 120;
+///
+/// The usual value is 120 seconds, on the understanding that a listener asks again
+/// before it runs out. On networks where a phone's questions never reach this computer
+/// that is fatal: the phone hears no answer, decides the receiver has gone, and ends a
+/// mirroring session two or three minutes in. A long lifetime costs nothing, because a
+/// changed address is announced at once and replaces what listeners remembered.
+const SHORT_TTL: u32 = 4500;
 
 /// What is announced: two services on one host.
 #[derive(Clone, Debug)]
@@ -339,7 +345,7 @@ fn run(records: &Records, all_adapters: bool, shared: &Shared, stop: &AtomicBool
                 match outlet.socket.recv_from(&mut buffer) {
                     Ok((length, source)) => {
                         let data = &buffer[..length];
-                        if !is_question_for_us(data) {
+                        if !is_question_for_us(data, &records.host) {
                             continue;
                         }
                         outlet.asked = true;
@@ -376,14 +382,11 @@ fn run(records: &Records, all_adapters: bool, shared: &Shared, stop: &AtomicBool
         }
         if round {
             rounds += 1;
-            // Quickly at first, steadily while waiting for a phone, rarely while one
-            // is connected and has no need to find the receiver.
-            let busy = shared.video_active.load(Ordering::Relaxed)
-                || shared.audio_active.load(Ordering::Relaxed);
+            // Quickly at first, then steadily, and no slower while a phone is
+            // connected: a phone that stops hearing the receiver ends its session, and
+            // it misses many of these while it is busy sending video.
             let pause = if rounds <= 3 {
                 Duration::from_secs(1)
-            } else if busy {
-                Duration::from_secs(15)
             } else {
                 Duration::from_secs(2)
             };
@@ -411,11 +414,12 @@ fn send(outlet: &mut Outlet, records: &Records, alive: bool) {
     }
 }
 
-/// True for a question that mentions the services announced here.
-fn is_question_for_us(data: &[u8]) -> bool {
+/// True for a question that mentions the services announced here, or the host they
+/// are on (a listener asks for the host's address by name when its record is ageing).
+fn is_question_for_us(data: &[u8], host: &str) -> bool {
     let is_question = data.len() > 12 && data[2] & 0x80 == 0;
     is_question
-        && [&b"_airplay"[..], b"_raop", b"_services"]
+        && [&b"_airplay"[..], b"_raop", b"_services", host.as_bytes()]
             .iter()
             .any(|needle| data.windows(needle.len()).any(|window| window == *needle))
 }
@@ -498,12 +502,15 @@ mod tests {
     fn questions_are_told_from_answers() {
         let mut question = vec![0u8; 12];
         question.extend_from_slice(b"\x08_airplay\x04_tcp\x05local\x00\x00\x0c\x00\x01");
-        assert!(is_question_for_us(&question));
+        assert!(is_question_for_us(&question, "mirrorcaster-aabbccddeeff"));
         let mut answer = question.clone();
         answer[2] = 0x84;
-        assert!(!is_question_for_us(&answer));
+        assert!(!is_question_for_us(&answer, "mirrorcaster-aabbccddeeff"));
         let mut other = vec![0u8; 12];
         other.extend_from_slice(b"\x0b_googlecast\x04_tcp\x05local\x00\x00\x0c\x00\x01");
-        assert!(!is_question_for_us(&other));
+        assert!(!is_question_for_us(&other, "mirrorcaster-aabbccddeeff"));
+        let mut address = vec![0u8; 12];
+        address.extend_from_slice(b"\x19mirrorcaster-aabbccddeeff\x05local\x00\x00\x01\x00\x01");
+        assert!(is_question_for_us(&address, "mirrorcaster-aabbccddeeff"));
     }
 }

@@ -303,6 +303,11 @@ impl RouteHandler for RouteHandlers {
         }
         match route {
             Route::Feedback => Some(self.feedback_reply()),
+            // MirrorCaster: a phone tells the receiver its audio mode every few seconds
+            // while mirroring. Upstream leaves the route unanswered, which becomes
+            // `501 Not Implemented`. There is nothing to do with the value, so the request
+            // is simply acknowledged.
+            Route::AudioMode => Some(RouteReply::ok()),
             Route::Info => Some(self.info(request)),
             Route::FairPlaySetup => Some(self.fairplay_setup(request)),
             Route::PairPinStart => Some(self.pairing_reply(|session| session.pin_start())),
