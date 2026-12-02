@@ -1,8 +1,8 @@
-# MirrorCast
+# MirrorCaster
 
 An AirPlay screen-mirroring receiver for Windows, written in Rust.
 
-MirrorCast makes your PC appear in the Screen Mirroring list of an iPhone or iPad, the way
+MirrorCaster makes your PC appear in the Screen Mirroring list of an iPhone or iPad, the way
 an Apple TV does, and shows the mirrored screen in a window with sound. It is a small,
 self-contained alternative to tools like LonelyScreen.
 
@@ -29,7 +29,7 @@ self-contained alternative to tools like LonelyScreen.
 cargo build --release
 ```
 
-The program is `target\release\mirrorcast.exe`. Always use a release build; a debug build
+The program is `target\release\mirrorcaster.exe`. Always use a release build; a debug build
 is too slow to mirror in real time.
 
 GitHub also builds the program on every push (see `.github/workflows/build.yml`). The exe
@@ -41,7 +41,7 @@ Windows. Move the project to a shorter path, or set `CARGO_TARGET_DIR` to a shor
 
 ## Using it
 
-1. Start `mirrorcast.exe`. The window shows "Ready to mirror" and the PC's address.
+1. Start `mirrorcaster.exe`. The window shows "Ready to mirror" and the PC's address.
 2. The first time, Windows Firewall asks whether to allow the program. Allow it on private
    networks.
 3. On the iPhone, open Control Center, tap Screen Mirroring and choose the PC.
@@ -77,12 +77,12 @@ given, so a square lets an upright phone be as sharp as one held sideways.
 
 ## Troubleshooting
 
-Settings and the log are kept in `%APPDATA%\MirrorCast`. The log, `mirrorcast.log`, is
+Settings and the log are kept in `%APPDATA%\MirrorCaster`. The log, `mirrorcaster.log`, is
 replaced each time the program starts and is the first place to look.
 
 **The PC does not appear on the phone.**
 Both devices must be on the same network, and a VPN on either one can hide them from each
-other. Run `mirrorcast.exe --netcheck` to see which network adapters hear other devices.
+other. Run `mirrorcaster.exe --netcheck` to see which network adapters hear other devices.
 
 **The PC appears, but connecting fails.**
 Something is blocking incoming connections to the program. Open
@@ -100,7 +100,7 @@ offline with `cargo run --release --example replay -- session.frames 1 mf`.
 ## How it works
 
 The AirPlay protocol itself, including pairing, key exchange and decryption, is handled by
-the [rust-airplay](https://github.com/rust-airplay/rust-airplay) library. MirrorCast adds
+the [rust-airplay](https://github.com/rust-airplay/rust-airplay) library. MirrorCaster adds
 what a complete receiver needs around it:
 
 - **Discovery.** Its own multicast DNS responder announces the receiver on the adapter that
@@ -127,5 +127,5 @@ detail.
 
 ## License
 
-MirrorCast links rust-airplay, which is licensed under GPL-3.0-or-later, so a distributed
-build of MirrorCast falls under the same license.
+MirrorCaster links rust-airplay, which is licensed under GPL-3.0-or-later, so a distributed
+build of MirrorCaster falls under the same license.

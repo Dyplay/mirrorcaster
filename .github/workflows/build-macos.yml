@@ -1,0 +1,50 @@
+name: Build (macOS)
+
+# Builds the macOS program in macos/ on GitHub's Macs. The Windows build is build.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: macos
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            macos/target
+          key: macos-cargo-${{ hashFiles('macos/Cargo.lock') }}
+          restore-keys: macos-cargo-
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: Build the app
+        run: ./bundle.sh
+
+      - name: Pack the app
+        run: ditto -c -k --keepParent MirrorCaster.app MirrorCaster-macos.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mirrorcaster-macos
+          path: macos/MirrorCaster-macos.zip
+          if-no-files-found: error
