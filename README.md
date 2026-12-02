@@ -19,6 +19,7 @@ self-contained alternative to tools like LonelyScreen.
 ## Requirements
 
 - Windows 10 or 11
+- On Windows N editions, the Media Feature Pack, which provides the H.264 decoder
 - An iPhone or iPad on the same network as the PC
 - To build: a recent stable Rust toolchain with the MSVC build tools
 
