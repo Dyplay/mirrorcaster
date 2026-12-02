@@ -57,7 +57,7 @@ impl Records {
         Self {
             airplay_instance: advertisement.airplay_name.clone(),
             raop_instance: advertisement.raop_name.clone(),
-            host: format!("mirrorcast-{}", device_id.replace(':', "").to_lowercase()),
+            host: format!("mirrorcaster-{}", device_id.replace(':', "").to_lowercase()),
             port: advertisement.port,
             airplay_txt,
             raop_txt,
@@ -428,7 +428,7 @@ mod tests {
         Records {
             airplay_instance: "Büro PC".to_owned(),
             raop_instance: "AABBCCDDEEFF@Büro PC".to_owned(),
-            host: "mirrorcast-aabbccddeeff".to_owned(),
+            host: "mirrorcaster-aabbccddeeff".to_owned(),
             port: 7000,
             airplay_txt: vec![3, b'a', b'=', b'b'],
             raop_txt: vec![3, b'c', b'=', b'd'],
@@ -473,7 +473,7 @@ mod tests {
         assert_eq!(seen[2].1, TYPE_SRV);
         assert_eq!(&seen[2].3[4..6], &7000u16.to_be_bytes());
         assert_eq!(seen[3].3, vec![3, b'a', b'=', b'b']);
-        assert_eq!(seen[4].0, "mirrorcast-aabbccddeeff.local");
+        assert_eq!(seen[4].0, "mirrorcaster-aabbccddeeff.local");
         assert_eq!(seen[4].3, vec![192, 168, 0, 65]);
         assert!(seen.iter().all(|record| record.2 > 0));
     }

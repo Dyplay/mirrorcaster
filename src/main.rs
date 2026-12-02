@@ -1,4 +1,4 @@
-//! MirrorCast: an AirPlay receiver for Windows.
+//! MirrorCaster: an AirPlay receiver for Windows.
 //!
 //! It shows up in an iPhone's Screen Mirroring list and displays what the phone sends.
 
@@ -27,9 +27,9 @@ use crate::receiver::{MirrorRenderer, Settings};
 use crate::shared::{Shared, lock};
 
 const USAGE: &str = "\
-MirrorCast - an AirPlay screen mirroring receiver
+MirrorCaster - an AirPlay screen mirroring receiver
 
-Usage: mirrorcast [options]
+Usage: mirrorcaster [options]
 
   --name <name>      the name shown on the iPhone (remembered for next time)
   --size <WxH>       the largest picture to ask for (default 1920x1920, so a phone
@@ -122,7 +122,13 @@ fn data_folder() -> PathBuf {
     let base = std::env::var_os("APPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    let folder = base.join("MirrorCast");
+    let folder = base.join("MirrorCaster");
+    // The program used to be called MirrorCast. Taking its folder over keeps the
+    // receiver's identity and name, so phones do not see a new device.
+    let former = base.join("MirrorCast");
+    if !folder.exists() && former.is_dir() {
+        let _ = std::fs::rename(&former, &folder);
+    }
     let _ = std::fs::create_dir_all(&folder);
     folder
 }
@@ -157,7 +163,7 @@ fn default_name() -> String {
     std::env::var("COMPUTERNAME")
         .ok()
         .filter(|name| !name.trim().is_empty())
-        .unwrap_or_else(|| "MirrorCast".to_owned())
+        .unwrap_or_else(|| "MirrorCaster".to_owned())
 }
 
 fn main() {
@@ -174,8 +180,8 @@ fn main() {
             return;
         }
     };
-    logger::init(&folder.join("mirrorcast.log"), options.verbose);
-    log::info!("MirrorCast {} starting", env!("CARGO_PKG_VERSION"));
+    logger::init(&folder.join("mirrorcaster.log"), options.verbose);
+    log::info!("MirrorCaster {} starting", env!("CARGO_PKG_VERSION"));
     if options.netcheck {
         netcheck::print_report();
         log::logger().flush();
@@ -224,14 +230,18 @@ fn main() {
 
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("MirrorCast")
+            .with_title("MirrorCaster")
+            .with_icon(
+                eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png"))
+                    .expect("the bundled icon is a valid PNG"),
+            )
             .with_inner_size(IDLE_SIZE)
             .with_min_inner_size([240.0, 200.0]),
         centered: true,
         ..Default::default()
     };
     let result = eframe::run_native(
-        "MirrorCast",
+        "MirrorCaster",
         native_options,
         Box::new({
             let shared = Arc::clone(&shared);
@@ -245,6 +255,6 @@ fn main() {
 
     // Withdraw the advertisement, so the phone's list drops this computer at once.
     lock(&controller).stop();
-    log::info!("MirrorCast stopped");
+    log::info!("MirrorCaster stopped");
     log::logger().flush();
 }

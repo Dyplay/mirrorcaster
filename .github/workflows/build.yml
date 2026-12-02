@@ -1,6 +1,6 @@
 name: Build
 
-# Builds mirrorcast.exe on GitHub's Windows machines.
+# Builds mirrorcaster.exe on GitHub's Windows machines.
 #
 # - Every push to main and every pull request: build, run the tests, and attach the exe
 #   to the run as a downloadable artifact.
@@ -58,8 +58,8 @@ jobs:
       - name: Upload the exe
         uses: actions/upload-artifact@v7
         with:
-          name: mirrorcast-windows
-          path: target/release/mirrorcast.exe
+          name: mirrorcaster-windows
+          path: target/release/mirrorcaster.exe
           if-no-files-found: error
 
       - name: Publish a release
@@ -67,5 +67,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          Compress-Archive -Path target/release/mirrorcast.exe, README.md -DestinationPath "mirrorcast-${{ github.ref_name }}-windows.zip"
-          gh release create "${{ github.ref_name }}" "mirrorcast-${{ github.ref_name }}-windows.zip" --title "MirrorCast ${{ github.ref_name }}" --generate-notes
+          Compress-Archive -Path target/release/mirrorcaster.exe, README.md -DestinationPath "mirrorcaster-${{ github.ref_name }}-windows.zip"
+          gh release create "${{ github.ref_name }}" "mirrorcaster-${{ github.ref_name }}-windows.zip" --title "MirrorCaster ${{ github.ref_name }}" --generate-notes

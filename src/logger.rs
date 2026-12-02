@@ -21,7 +21,7 @@ struct Logger {
 impl Logger {
     fn wanted(&self, metadata: &Metadata<'_>) -> bool {
         let target = metadata.target();
-        if target.starts_with("mirrorcast") || target.starts_with("rust_airplay") {
+        if target.starts_with("mirrorcaster") || target.starts_with("rust_airplay") {
             metadata.level() <= self.level
         } else if target.starts_with("mdns_sd") && self.level >= LevelFilter::Debug {
             // Discovery problems are the usual reason a phone does not list the receiver.
