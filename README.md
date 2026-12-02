@@ -121,11 +121,9 @@ what a complete receiver needs around it:
 - **Audio.** AAC-ELD and ALAC are decoded, resampled to the output device's rate and played
   through WASAPI.
 
-A copy of rust-airplay lives in `vendor/` with one change: a much deeper video queue, so a
-burst of frames over Wi-Fi is decoded instead of dropped.
-
-`CLAUDE.md` describes the code layout and the reasoning behind these choices in more
-detail.
+A copy of rust-airplay lives in `vendor/` with two changes: a much deeper video queue, so a
+burst of frames over Wi-Fi is decoded instead of dropped, and an answer to the audio mode
+request a phone sends while mirroring.
 
 ## Limitations
 
@@ -138,5 +136,12 @@ detail.
 
 ## License
 
-MirrorCaster links rust-airplay, which is licensed under GPL-3.0-or-later, so a distributed
-build of MirrorCaster falls under the same license.
+MirrorCaster is free software, licensed under the GNU General Public License, version 3 or
+(at your option) any later version. The full text is in [LICENSE](LICENSE).
+
+In short: you may use, change and share it, including commercially. If you distribute a
+changed version, you have to make its source available under the same license. It comes
+with no warranty.
+
+MirrorCaster builds on [rust-airplay](https://github.com/rust-airplay/rust-airplay), which is
+under the same license; a patched copy is in `vendor/rust-airplay`.

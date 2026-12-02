@@ -356,6 +356,27 @@ fn the_remote_control_identifiers_are_reported_once() {
 }
 
 #[test]
+fn the_audio_mode_request_is_acknowledged() {
+    // MirrorCaster: a mirroring phone posts its audio mode every few seconds. Left to
+    // the control layer the route is answered `501 Not Implemented`, 59 times in one
+    // recorded session.
+    let mut handlers = RouteHandlers::new(DeviceIdentity::default());
+    let (head, body) = parse("POST /audioMode", "CSeq: 1\r\n", &[]);
+    let reply = handlers
+        .handle(
+            crate::control::Route::AudioMode,
+            &RouteRequest {
+                head: &head,
+                body: &body,
+                peer: None,
+            },
+        )
+        .expect("the route is served");
+    assert_eq!(reply.status, 200);
+    assert!(reply.body.is_empty());
+}
+
+#[test]
 fn a_body_with_several_parameters_reports_every_one() {
     // The volume request used to be found only when it was the first line of the body, so
     // a client that sent `progress` first had its volume change dropped.
