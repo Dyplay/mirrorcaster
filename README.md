@@ -32,6 +32,10 @@ cargo build --release
 The program is `target\release\mirrorcast.exe`. Always use a release build; a debug build
 is too slow to mirror in real time.
 
+GitHub also builds the program on every push (see `.github/workflows/build.yml`). The exe
+of a run is under the run's Artifacts on the Actions tab, and pushing a tag such as `v0.1.0`
+publishes a release with the exe attached.
+
 If the build fails at the link step with `LNK1104`, the project folder path is too long for
 Windows. Move the project to a shorter path, or set `CARGO_TARGET_DIR` to a short folder.
 
