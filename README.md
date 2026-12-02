@@ -6,6 +6,17 @@ MirrorCaster makes your PC appear in the Screen Mirroring list of an iPhone or i
 an Apple TV does, and shows the mirrored screen in a window with sound. It is a small,
 self-contained alternative to tools like LonelyScreen.
 
+## Download
+
+- Windows: [MirrorCaster-windows.zip](https://github.com/Dyplay/mirrorcaster/releases/latest/download/MirrorCaster-windows.zip)
+- macOS (Intel and Apple Silicon): [MirrorCaster-macos.zip](https://github.com/Dyplay/mirrorcaster/releases/latest/download/MirrorCaster-macos.zip)
+
+These links always fetch the newest release; every version is on the
+[releases page](https://github.com/Dyplay/mirrorcaster/releases). The programs are not
+signed with a paid certificate, so the first start needs one extra step: on Windows,
+"More info" and then "Run anyway" in the SmartScreen window; on macOS, right-click the app
+and choose Open. The macOS version is described in [macos/README.md](macos/README.md).
+
 ## Features
 
 - Shows up automatically in Control Center under Screen Mirroring

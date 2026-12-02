@@ -1,10 +1,17 @@
 name: Build (macOS)
 
 # Builds the macOS program in macos/ on GitHub's Macs. The Windows build is build.yml.
+#
+# - Every push to main and every pull request: test, build MirrorCaster.app for both
+#   Intel and Apple Silicon Macs, and attach it to the run as a downloadable artifact.
+# - Pushing a tag like v0.1.0: also attach it to that version's release, as
+#   MirrorCaster-macos.zip. The name carries no version, so one link always fetches
+#   the newest: .../releases/latest/download/MirrorCaster-macos.zip
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -18,6 +25,9 @@ jobs:
   macos:
     name: macOS
     runs-on: macos-latest
+    permissions:
+      # Publishing a release needs to write to the repository.
+      contents: write
     defaults:
       run:
         working-directory: macos
@@ -37,8 +47,12 @@ jobs:
       - name: Test
         run: cargo test --release --locked
 
+      # GitHub's Macs are Apple Silicon; the Intel half is compiled across.
+      - name: Add the Intel target
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+
       - name: Build the app
-        run: ./bundle.sh
+        run: ./bundle.sh --universal
 
       - name: Pack the app
         run: ditto -c -k --keepParent MirrorCaster.app MirrorCaster-macos.zip
@@ -48,3 +62,14 @@ jobs:
           name: mirrorcaster-macos
           path: macos/MirrorCaster-macos.zip
           if-no-files-found: error
+
+      - name: Publish a release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # The Windows workflow publishes to the same release; whichever comes first
+          # creates it, and for the other this fails and only the upload matters.
+          gh release create "$TAG" --title "MirrorCaster $TAG" --generate-notes || true
+          gh release upload "$TAG" MirrorCaster-macos.zip --clobber
